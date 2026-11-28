@@ -1,0 +1,20 @@
+# AP9 along MetOp-B and MetOp-C tracks, 1 Nov 2025 (quiet day), 30 s step.
+# Positions come straight from the NOAA files (geodetic alt km, lat, lon).
+ModelType:   AP9
+ModelDB:     ../../modelData/AP9V15_runtime_tables.mat
+MagfieldDB:  ../../modelData/igrfDB.h5
+KPhiDB:      ../../modelData/fastPhi_net.mat
+KHminDB:     ../../modelData/fast_hmin_net.mat
+OutFile:     ../../../ap9_run/out/m03
+OrbitFile:   ../../../ap9_run/metop_m03_20251101.dat
+InTimeSpec:   YrDDDGmt
+InCoordSys:   GDZ
+InCoordUnits: km
+InDataDelim:  space
+TimeSpec:     YrDDDGmt
+CoordSys:     GDZ
+CoordUnits:   km
+FluxType:    1PtDiff
+Energies:    25.0, 50.0, 100.0, 200.0, 400.0
+FluxOut:     mean
+FluxOut:     percentile,50,95

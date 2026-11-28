@@ -1,0 +1,38 @@
+{
+ "measured_per_day": {
+  "20251101": {
+   "uecc_per_chip_day": 0.031948027758765936,
+   "flux25_orbit_avg": 3.770040082220348
+  },
+  "20251110": {
+   "uecc_per_chip_day": 0.031220281611856752,
+   "flux25_orbit_avg": 3.8588579999190187
+  },
+  "20251111": {
+   "uecc_per_chip_day": 0.06487230654943536,
+   "flux25_orbit_avg": 6.742058983606569
+  },
+  "20251112": {
+   "uecc_per_chip_day": 0.05243961123316384,
+   "flux25_orbit_avg": 22.27258130326178
+  },
+  "20251113": {
+   "uecc_per_chip_day": 0.03170834717055361,
+   "flux25_orbit_avg": 4.519270104585316
+  }
+ },
+ "ap9": {
+  "mean_flux": {
+   "uecc_per_chip_day": 0.0192320815179329,
+   "flux25_orbit_avg": 3.7029758278133325
+  },
+  "pctile_flux_50": {
+   "uecc_per_chip_day": 0.018087945107271818,
+   "flux25_orbit_avg": 3.409030210611502
+  },
+  "pctile_flux_95": {
+   "uecc_per_chip_day": 0.031853793585973865,
+   "flux25_orbit_avg": 6.61575798288367
+  }
+ }
+}
