@@ -16,6 +16,17 @@ This repo builds the answer from first principles: real orbits from public FCC f
 | `ocro.propagate` | Cowell propagator (two-body + J2 + drag) | Numerical node drift = Vallado Eq. 9-37 within 1%; energy conserved to 1e-9 |
 | `ocro.design` | Sun-synchronous and repeat-groundtrack orbits | Vallado Ex. 11-2, Algorithm 71 |
 
+## Independent validation
+Beyond Vallado's examples, `validation/validate_foundation.py` checks the foundation against other software and real spacecraft (11/11 pass):
+
+| Check | Result |
+|---|---|
+| GMST vs astropy (IAU-1982), 200 random dates | worst 0.008 arcsec |
+| ECEF → geodetic vs astropy WGS-84, 500 random points | worst 1.6 cm |
+| Repeat-groundtrack + Sun-sync design vs Landsat 8 / Sentinel-1 / Sentinel-2 | altitude within 5.4 / 0.2 / 0.1 km, inclination within 0.08° |
+| J2 propagator vs operational SGP4 (CBERS-2, Vallado verification set) | 0.2 km after 1 orbit, 2.2 km after 24 h |
+| Ground track vs skyfield (full TEME→ITRS) | 0.2 m with UT1; 91 m when treating UTC as UT1 |
+
 ## Method
 All orbital mechanics follow Vallado, *Fundamentals of Astrodynamics and Applications* (4th ed.). Every function cites the algorithm or equation it implements and is tested against Vallado's worked examples. Where the book's printed value is inconsistent with its own equations, the test documents it.
 
@@ -23,6 +34,8 @@ All orbital mechanics follow Vallado, *Fundamentals of Astrodynamics and Applica
 ```bash
 pip install -e ".[dev]"
 pytest -v
+pip install astropy sgp4 skyfield   # for the independent validation
+python validation/validate_foundation.py
 ```
 
 ## Author
