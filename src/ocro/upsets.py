@@ -21,8 +21,9 @@ Chain:  measured channels -> spectrum outside -> spectrum behind shielding
 3. Cross-section. Weibull: sigma(E) = s_sat * (1 - exp(-((E-E0)/W)^s)), E > E0.
    s_sat is anchored so sigma(E_beam) equals the beam-test cross-section.
 
-4. Rate = 4*pi * integral j_out(E) sigma(E) dE   [events / s / chip]
-   (MEPED flux is per steradian; 4*pi assumes isotropy.)
+4. Rate = Omega * integral j_out(E) sigma(E) dE   [events / s / chip]
+   MEPED flux is per steradian. Omega = 4*pi minus the solid angle blocked by the
+   Earth (plus ~100 km of atmosphere): about 9.2 sr at 830 km, not 12.6.
 
 Ignored here (documented, add later): galactic cosmic rays, proton direct
 ionization at < few MeV, trapped electrons.
@@ -59,13 +60,22 @@ def _index(ja, jb, ratio):
     return np.clip(np.where(np.isfinite(g), g, GAMMA_MAX), GAMMA_MIN, GAMMA_MAX)
 
 
-def fit_spectrum(j25, j50, j100):
+def fit_spectrum(j25, j50, j100, trapped=True):
     """Per-sample spectral indices for each segment. Returns (j25, G) with G shape (N, 5):
-    segments <50 (and below 25), 50-100, 100-200, 200-400, >400 MeV."""
+    segments <50 (and below 25), 50-100, 100-200, 200-400, >400 MeV.
+
+    trapped: bool or bool array. Where True (radiation belts / SAA) the tail above
+    100 MeV is steepened to at least the AP8 trapped shape. Where False (polar cap,
+    solar particles) the measured 50-100 MeV index is carried on unchanged: solar
+    events like GLE77 have hard spectra that reach GeV, and the trapped cutoff would
+    wrongly delete them.
+    """
     j25 = np.maximum(np.asarray(j25, float), 1e-30)
     g1 = _index(j25, j50, 2.0)
     g2 = _index(j50, j100, 2.0)
-    G = np.stack([g1, g2] + [np.maximum(g2, m) for m in TAIL_MIN_INDEX], axis=-1)
+    tr = np.broadcast_to(np.asarray(trapped, bool), g2.shape)
+    tails = [np.where(tr, np.maximum(g2, m), g2) for m in TAIL_MIN_INDEX]
+    G = np.stack([g1, g2] + tails, axis=-1)
     return j25, G
 
 
@@ -116,20 +126,30 @@ class Chip:
     source: str = ""
 
 
+def unshadowed_solid_angle(alt_km, atmosphere_km=100.0):
+    """Solid angle [sr] not blocked by the Earth + atmosphere, seen from altitude."""
+    from ocro.constants import R_EARTH
+    sin_t = (R_EARTH + atmosphere_km) / (R_EARTH + np.asarray(alt_km, float))
+    cos_t = np.sqrt(1.0 - np.clip(sin_t, 0, 1) ** 2)
+    return 4 * np.pi - 2 * np.pi * (1.0 - cos_t)
+
+
 E_GRID = np.geomspace(1.0, 2000.0, 400)            # MeV, behind-shield energies
 
 
-def event_rates(j25, j50, j100, chip: Chip, t_mm_al=10.0, E=E_GRID):
+def event_rates(j25, j50, j100, chip: Chip, t_mm_al=10.0, E=E_GRID, trapped=True,
+                solid_angle=4 * np.pi):
     """Events per second per chip for each effect, for every sample.
 
     j25, j50, j100: MEPED differential flux (per sr) arrays of length N.
+    solid_angle: sr; pass unshadowed_solid_angle(alt) for measured LEO data.
     Returns dict effect -> array(N).
     """
-    j25, G = fit_spectrum(j25, j50, j100)
+    j25, G = fit_spectrum(j25, j50, j100, trapped)
     j = shielded_spectrum(E[None, :], j25[:, None], G, t_mm_al)   # (N, M)
     out = {}
     for eff, sig in chip.effects.items():
-        out[eff] = 4 * np.pi * np.trapezoid(j * sig(E)[None, :], E, axis=1)
+        out[eff] = solid_angle * np.trapezoid(j * sig(E)[None, :], E, axis=1)
     return out
 
 

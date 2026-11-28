@@ -1,7 +1,8 @@
 import numpy as np
 
 from ocro.upsets import (Weibull, range_al, energy_from_range, shielded_spectrum,
-                         spectrum, event_rates, fit_spectrum, Chip, E_GRID, KNOTS)
+                         spectrum, event_rates, fit_spectrum, Chip, E_GRID, KNOTS,
+                         unshadowed_solid_angle)
 
 
 def test_range_matches_pstar_and_google():
@@ -53,3 +54,16 @@ def test_piecewise_spectrum_hits_channels_and_steepens_tail():
     # a soft (SEP-like) spectrum keeps its own steeper index above 100 MeV
     _, G2 = fit_spectrum(np.array([10.0]), np.array([1.0]), np.array([0.1]))
     assert np.isclose(G2[0, 2], np.log2(10.0))
+
+
+def test_polar_cap_keeps_hard_solar_tail():
+    j = (np.array([10.0, 10.0]), np.array([5.0, 5.0]), np.array([2.5, 2.5]))   # index 1
+    _, G = fit_spectrum(*j, trapped=np.array([True, False]))
+    assert np.isclose(G[0, 4], 4.0)        # trapped: AP8-shaped cutoff
+    assert np.isclose(G[1, 4], 1.0)        # solar: measured index carried on
+
+
+def test_earth_shadow_solid_angle():
+    assert np.isclose(unshadowed_solid_angle(1e9), 4 * np.pi, rtol=1e-6)
+    om = unshadowed_solid_angle(830.0)
+    assert 8.5 < om < 10.0                 # ~27% of the sky is Earth at 830 km

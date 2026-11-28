@@ -12,9 +12,9 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-from ocro.poes import read_sem2
+from ocro.poes import read_sem2, polar_cap
 from ocro.ap8 import ap8_along_track
-from ocro.upsets import TPU, GPU, event_rates
+from ocro.upsets import TPU, GPU, event_rates, unshadowed_solid_angle
 
 warnings.filterwarnings("ignore")
 RAW, OUT = Path("data/raw"), Path("figures")
@@ -37,18 +37,22 @@ for day in DAYS:
                   & np.isfinite(d.flux["p3"][idx])
                   & np.isfinite(d.alt[idx])]
         j25m, j50m, j100m = d.flux["p1"][idx], d.flux["p2"][idx], d.flux["p3"][idx]
-        # AP8 is omnidirectional; event_rates expects per-sr (it multiplies by 4 pi)
+        pc = polar_cap(d)[idx]                       # solar-particle region: keep hard tail
+        om = unshadowed_solid_angle(d.alt[idx])      # Earth blocks ~27% of the sky
+        # AP8 is omnidirectional (already includes Earth shadowing); /4pi then x4pi
         a25 = ap8_along_track(d, idx, 25.0) / (4 * np.pi)
         a50 = ap8_along_track(d, idx, 50.0) / (4 * np.pi)
         a100 = ap8_along_track(d, idx, 100.0) / (4 * np.pi)
         a25, a50, a100 = (np.where(a > 0, a, 1e-30) for a in (a25, a50, a100))
         for chip in (TPU, GPU):
             for src, flux3 in {"meas": (j25m, j50m, j100m), "ap8": (a25, a50, a100)}.items():
-                r = event_rates(*flux3, chip, SHIELD_MM)
+                kw = dict(trapped=~pc, solid_angle=om) if src == "meas" else {}
+                r = event_rates(*flux3, chip, SHIELD_MM, **kw)
                 for eff, v in r.items():
                     acc[chip.name][src].setdefault(eff, []).append(v)
         if day != "20251101":
-            r = event_rates(j25m, j50m, j100m, TPU, SHIELD_MM)["HBM uncorrectable (UECC)"]
+            r = event_rates(j25m, j50m, j100m, TPU, SHIELD_MM, trapped=~pc,
+                            solid_angle=om)["HBM uncorrectable (UECC)"]
             timeline.append((d.time[idx], r))
     for chip in (TPU, GPU):
         for src in ("meas", "ap8"):
@@ -112,7 +116,7 @@ ax.set_title("TPU HBM uncorrectable errors per chip per hour, 10 to 13 Nov 2025"
 ax.set_ylabel("events per chip per hour")
 ax.grid(color=GRID, lw=0.5)
 
-fig.suptitle("Radiation to chip errors: errors come in bursts, and the static map runs 4-6x low",
+fig.suptitle("Radiation to chip errors: errors come in bursts, storms double them, and the static map runs low",
              x=0.06, ha="left", fontsize=13, fontweight="bold")
 fig.text(0.06, 0.01,
          "Rates: Weibull cross-sections anchored on Google Trillium 67 MeV proton test (arXiv:2511.19468), "

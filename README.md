@@ -15,6 +15,22 @@ This repo builds the answer from first principles: real orbits from public FCC f
 | `ocro.perturbations` | J2 and drag accelerations, exponential atmosphere, J2 secular rates | Vallado Ex. 8-4; J2 = ∇U; analytic drag decay |
 | `ocro.propagate` | Cowell propagator (two-body + J2 + drag) | Numerical node drift = Vallado Eq. 9-37 within 1%; energy conserved to 1e-9 |
 | `ocro.design` | Sun-synchronous and repeat-groundtrack orbits | Vallado Ex. 11-2, Algorithm 71 |
+| `ocro.poes` | Reader for NOAA MetOp SEM-2 proton data (fit-flag and fill handling per NOAA ATBD) | NOAA MEPED OMNI ATBD Table 5 |
+| `ocro.ap8` | AP8-MAX along a track (IRBEM via SpacePy, vectorized) | Equals SpacePy single-point call on 40 random points |
+| `ocro.upsets` | Flux → chip errors: spectrum, Al shielding, Weibull cross-sections, Earth shadow | PSTAR ranges; 67 MeV → 18 mm Al matches Google; 27 unit tests |
+
+## Findings so far (real data, Nov 2025)
+Data: NOAA MetOp-B and MetOp-C (~830 km sun-synchronous), quiet day 1 Nov vs the GLE77 solar storm (11–13 Nov 2025).
+
+| # | Finding | Figure |
+|---|---|---|
+| 1 | Over the polar caps, >25 MeV protons rose up to ~600× quiet levels; the share of the orbit above 1 flux unit went from 5% to 29%. | `figures/01` |
+| 2 | AP8 (the classic static design map) gives the same number every day and puts zero solar protons over the poles. Its South Atlantic Anomaly sits ~10° east of where MetOp measures it today: IRBEM runs AP8 on its original 1960s/70s field model, and the SAA has drifted west since. | `figures/02` |
+| 3 | Behind 10 mm Al, chip errors per day roughly doubled on the storm's peak day (2.0×, robust 2.0–2.2× across the cross-section sweep) and were 1.6× on the next day. About a third of storm-day errors came from the polar caps. | `figures/03` |
+| 4 | Errors arrive in bursts: SAA passes twice a day, plus storm periods that raise the level in between. That timing is what a live sensor can act on. | `figures/03` |
+| 5 | Absolute rates are uncertain (TPU HBM uncorrectable errors: ~12 per chip-year at the default settings, 15–300 across plausible cross-section shapes); storm-to-quiet ratios are not. Lead with ratios. | `analysis/03` |
+
+**Known gaps (not yet modeled):** galactic cosmic rays (raise the quiet baseline, so storm ratios are an upper bound); AP9/IRENE (the modern static model; the storm argument still applies, the size of the AP8 gap does not transfer); possible relativistic-electron contamination of the MEPED omni channels; no public H100 proton data (GPU uses a GTX 1050 crash cross-section, 2.8e-11 cm², 95% CI 1.5–4.8e-11, plus Google's HBM numbers).
 
 ## Independent validation
 Beyond Vallado's examples, `validation/validate_foundation.py` checks the foundation against other software and real spacecraft (11/11 pass):
@@ -36,6 +52,11 @@ pip install -e ".[dev]"
 pytest -v
 pip install astropy sgp4 skyfield   # for the independent validation
 python validation/validate_foundation.py
+pip install spacepy                 # AP8 model, for analysis/02 and 03
+# put the NOAA files in data/raw/ (see data/README.md), then:
+python analysis/01_storm_vs_quiet.py
+python analysis/02_static_map_vs_measured.py
+python analysis/03_upset_rates.py
 ```
 
 ## Author
