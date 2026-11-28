@@ -12,6 +12,7 @@ dependencies = ["netCDF4", "matplotlib", "numpy>=1.24", "scipy>=1.10"]
 [project.optional-dependencies]
 dev = ["pytest>=7"]
 validation = ["astropy>=6", "sgp4>=2.23", "skyfield>=1.48"]
+models = ["spacepy>=0.7"]   # AE8/AP8 via IRBEM (analysis/02)
 
 [tool.setuptools.packages.find]
 where = ["src"]
