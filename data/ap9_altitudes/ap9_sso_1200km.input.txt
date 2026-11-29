@@ -1,0 +1,20 @@
+# AP9 along a dawn-dusk sun-synchronous orbit at 1200 km (i = 100.419 deg, Vallado Eq 11-15),
+# 1 day at 60 s, propagated with our Vallado J2 propagator (ocro).
+ModelType:   AP9
+ModelDB:     ../../modelData/AP9V15_runtime_tables.mat
+MagfieldDB:  ../../modelData/igrfDB.h5
+KPhiDB:      ../../modelData/fastPhi_net.mat
+KHminDB:     ../../modelData/fast_hmin_net.mat
+OutFile:     ../../../ap9_alt/out/sso_1200km
+OrbitFile:   ../../../ap9_alt/sso_1200km.dat
+InTimeSpec:   YrDDDGmt
+InCoordSys:   GDZ
+InCoordUnits: km
+InDataDelim:  space
+TimeSpec:     YrDDDGmt
+CoordSys:     GDZ
+CoordUnits:   km
+FluxType:    1PtDiff
+Energies:    10, 15, 20, 30, 40, 50, 70, 100, 150, 200, 300, 400, 700, 1000, 2000
+FluxOut:     mean
+FluxOut:     percentile,50,95

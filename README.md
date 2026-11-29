@@ -32,7 +32,8 @@ Data: NOAA MetOp-B and MetOp-C (~830 km sun-synchronous), quiet day 1 Nov vs the
 | 6 | **Cosmic rays dilute but don't erase the storm effect.** Flight memory data from sun-synchronous LEO puts 80%+ of quiet-time upsets in the SAA. Adding a constant cosmic-ray term worth 10-40% of quiet errors, the GLE77 peak day is **1.6-1.9x** quiet (was 2.0x without it). | `analysis/05` |
 | 7 | **Three events, same satellite:** the two solar-proton storms (GLE72 Sept 2017, GLE77 Nov 2025) each raised daily chip errors to ~2.1-2.2x quiet (1.7x with a 40% cosmic-ray baseline). The May 2024 "Gannon" storm, the biggest *geomagnetic* storm in 20 years, *lowered* them (0.8-0.9x): few solar protons, and the SAA proton flux dropped. A generic "storm alert" gets this wrong; you need the particle measurement. | `figures/06` |
 | 8 | **Averaged over a year, storms barely move the total.** Each strong solar-proton event adds ~1-2 quiet days' worth of errors; at 0.2-1.5 such events per year that is **<1% of a year's chip errors** at 830 km behind 10 mm Al. The value of live data is not in the annual average. | `analysis/07` |
-| 9 | Absolute rates are uncertain (TPU HBM uncorrectable errors: ~12 per chip-year at the default settings, 15–300 across plausible cross-section shapes); storm-to-quiet ratios are not. Lead with ratios. | `analysis/03` |
+| 9 | **Altitude flips the story.** Along sun-synchronous orbits from 500 to 2000 km (our Vallado propagator + AP9), trapped-proton errors rise ~300x. At low orbits where Google (650 km) and Starcloud (600-850 km) fly, the trapped background is small, so the GLE77 peak day is **2-7x** a normal day; at 1500-2000 km the belts dominate and storms add ~10%, but errors also stop being packed into SAA passes (60% vs 100% in the worst 10% of the orbit). | `figures/08` |
+| 10 | Absolute rates are uncertain (TPU HBM uncorrectable errors: ~12 per chip-year at the default settings, 15–300 across plausible cross-section shapes); storm-to-quiet ratios are not. Lead with ratios. | `analysis/03` |
 
 **Known gaps (not yet modeled):** galactic cosmic rays modeled only as a 10-40% share of quiet errors from flight data, not computed from first principles (CREME96 would do it properly); measured spectrum is 1.6-2.4x harder than AP9 at 50-100 MeV (instrument response or real, unresolved); possible relativistic-electron contamination of the MEPED omni channels; no public H100 proton data (GPU uses a GTX 1050 crash cross-section, 2.8e-11 cm², 95% CI 1.5–4.8e-11, plus Google's HBM numbers).
 
@@ -65,6 +66,7 @@ python analysis/04_ap9_vs_measured.py   # uses the AP9 outputs committed in data
 python analysis/05_cosmic_ray_sensitivity.py
 python analysis/06_three_storms.py
 python analysis/07_storm_frequency.py
+python analysis/08_altitude.py          # uses AP9 outputs in data/ap9_altitudes/
 ```
 
 ## Author

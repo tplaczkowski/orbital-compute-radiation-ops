@@ -67,3 +67,14 @@ def test_earth_shadow_solid_angle():
     assert np.isclose(unshadowed_solid_angle(1e9), 4 * np.pi, rtol=1e-6)
     om = unshadowed_solid_angle(830.0)
     assert 8.5 < om < 10.0                 # ~27% of the sky is Earth at 830 km
+
+
+def test_tabulated_matches_power_law_path():
+    from ocro.upsets import event_rates_tabulated
+    chip = Chip("x", {"u": Weibull.anchored(2e-9, 67.0)})
+    Ep = np.geomspace(1.0, 2000.0, 60)
+    J = 4 * np.pi * spectrum(Ep, 1.0, 2.0)                 # omni, plain power law
+    r_tab = event_rates_tabulated(Ep, J[None, :], chip, 10.0)["u"][0]
+    j = np.array([1.0]); _, G = fit_spectrum(j, j * 2.0 ** -2, j * 4.0 ** -2, trapped=False)
+    r_pl = event_rates(j, j * 2.0 ** -2, j * 4.0 ** -2, chip, 10.0, trapped=False)["u"][0]
+    assert abs(r_tab / r_pl - 1) < 0.03

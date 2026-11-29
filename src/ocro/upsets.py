@@ -184,3 +184,22 @@ GPU = Chip(
         "Crash (SEFI)":                Weibull.anchored(2.8e-11, 200.0),
     },
 )
+
+
+def event_rates_tabulated(E_pts, J_omni, chip: Chip, t_mm_al=10.0, E=E_GRID):
+    """Events/s/chip from a tabulated OMNIDIRECTIONAL differential spectrum (e.g. AP9 output).
+
+    E_pts (M,) MeV ascending; J_omni (N, M) #/cm2/s/MeV. Log-log interpolation; zero outside
+    the tabulated range (AP9 trapped protons end at 2000 MeV). Same shielding and Weibull
+    math as event_rates, so the two are directly comparable.
+    """
+    E_pts = np.asarray(E_pts, float); J = np.atleast_2d(np.asarray(J_omni, float))
+    t = t_mm_al * 0.1 * AL_DENSITY
+    E_in = energy_from_range(range_al(E) + t)                       # (K,)
+    lx = np.log(E_pts); ly = np.log(np.maximum(J, 1e-300))
+    li = np.empty((J.shape[0], E.size))
+    for n in range(J.shape[0]):
+        li[n] = np.interp(np.log(E_in), lx, ly[n], left=-np.inf, right=-np.inf)
+    j_in = np.where(np.isfinite(li), np.exp(li), 0.0)
+    j_out = j_in * (E / E_in) ** (BK_B - 1.0)
+    return {eff: np.trapezoid(j_out * sig(E)[None, :], E, axis=1) for eff, sig in chip.effects.items()}
