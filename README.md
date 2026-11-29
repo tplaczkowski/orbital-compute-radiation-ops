@@ -30,7 +30,8 @@ Data: NOAA MetOp-B and MetOp-C (~830 km sun-synchronous), quiet day 1 Nov vs the
 | 4 | Errors arrive in bursts: SAA passes twice a day, plus storm periods that raise the level in between. That timing is what a live sensor can act on. | `figures/03` |
 | 5 | **AP9, the modern static model, matches the quiet day:** orbit-average 25 MeV flux within 2% and the SAA in the right place. So the "static map is 3x low" result is an AP8 artifact, not a general claim. What AP9 can't do is time: storm-day errors were 2x quiet and 2x AP9's 95th-percentile level. | `figures/04` |
 | 6 | **Cosmic rays dilute but don't erase the storm effect.** Flight memory data from sun-synchronous LEO puts 80%+ of quiet-time upsets in the SAA. Adding a constant cosmic-ray term worth 10-40% of quiet errors, the GLE77 peak day is **1.6-1.9x** quiet (was 2.0x without it). | `analysis/05` |
-| 7 | Absolute rates are uncertain (TPU HBM uncorrectable errors: ~12 per chip-year at the default settings, 15–300 across plausible cross-section shapes); storm-to-quiet ratios are not. Lead with ratios. | `analysis/03` |
+| 7 | **Three events, same satellite:** the two solar-proton storms (GLE72 Sept 2017, GLE77 Nov 2025) each raised daily chip errors to ~2.1-2.2x quiet (1.7x with a 40% cosmic-ray baseline). The May 2024 "Gannon" storm, the biggest *geomagnetic* storm in 20 years, *lowered* them (0.8-0.9x): few solar protons, and the SAA proton flux dropped. A generic "storm alert" gets this wrong; you need the particle measurement. | `figures/06` |
+| 8 | Absolute rates are uncertain (TPU HBM uncorrectable errors: ~12 per chip-year at the default settings, 15–300 across plausible cross-section shapes); storm-to-quiet ratios are not. Lead with ratios. | `analysis/03` |
 
 **Known gaps (not yet modeled):** galactic cosmic rays modeled only as a 10-40% share of quiet errors from flight data, not computed from first principles (CREME96 would do it properly); measured spectrum is 1.6-2.4x harder than AP9 at 50-100 MeV (instrument response or real, unresolved); possible relativistic-electron contamination of the MEPED omni channels; no public H100 proton data (GPU uses a GTX 1050 crash cross-section, 2.8e-11 cm², 95% CI 1.5–4.8e-11, plus Google's HBM numbers).
 
@@ -61,6 +62,7 @@ python analysis/02_static_map_vs_measured.py
 python analysis/03_upset_rates.py
 python analysis/04_ap9_vs_measured.py   # uses the AP9 outputs committed in data/ap9/
 python analysis/05_cosmic_ray_sensitivity.py
+python analysis/06_three_storms.py
 ```
 
 ## Author
