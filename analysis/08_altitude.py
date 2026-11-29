@@ -51,6 +51,10 @@ sep = polar_excess("20251111")
 # quiet-day rate at 830 km (analysis/05): G = f/(1-f) * quiet.
 q830 = json.load(open("results/04_ap9_vs_measured.json"))["measured_per_day"]["20251101"]["uecc_per_chip_day"]
 G_LO, G_HI = 0.1 / 0.9 * q830, 0.4 / 0.6 * q830
+# Calibration: MetOp's spectrum reads harder than AP9 at 50-100 MeV (analysis/04). If that is an
+# instrument effect, the measured storm excess is inflated by the same factor. Lower bound uses it.
+ap9_q = json.load(open("results/04_ap9_vs_measured.json"))["ap9"]["mean_flux"]["uecc_per_chip_day"]
+CAL = ap9_q / q830
 rows = []
 for h in ALTS:
     m, p = load(h, "mean_flux"), load(h, "pctile_flux_95")
@@ -60,8 +64,9 @@ for h in ALTS:
     s = np.sort(rm)[::-1]
     top10 = s[: len(s) // 10].sum() / s.sum()            # share of errors in the worst 10% of minutes
     busy = np.mean(rm > 0.1 * rm.max())                  # fraction of time above 10% of peak rate
-    r_hi = (day_mean + G_LO + sep) / (day_mean + G_LO)      # little cosmic-ray background
-    r_lo = (day_mean + G_HI + sep) / (day_mean + G_HI)      # lots of cosmic-ray background
+    shadow = unshadowed_solid_angle(h) / unshadowed_solid_angle(830.0)   # Earth blocks more sky lower down
+    r_hi = (day_mean + G_LO + sep * shadow) / (day_mean + G_LO)            # little cosmic-ray background
+    r_lo = (day_mean + G_HI + sep * shadow * CAL) / (day_mean + G_HI)      # lots of GCR + instrument calibration
     rows.append(dict(alt=h, mean=day_mean, p95=day_p95, top10=top10, busy=busy,
                      storm_ratio_lo=r_lo, storm_ratio_hi=r_hi))
     print(f"{h:5d} km: {day_mean:9.4f} trapped errors/chip/day (p95 {day_p95:9.4f}) | "

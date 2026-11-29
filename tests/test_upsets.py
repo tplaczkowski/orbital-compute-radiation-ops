@@ -1,6 +1,6 @@
 import numpy as np
 
-from ocro.upsets import (Weibull, range_al, energy_from_range, shielded_spectrum,
+from ocro.upsets import (TAIL_MIN_INDEX, Weibull, range_al, energy_from_range, shielded_spectrum,
                          spectrum, event_rates, fit_spectrum, Chip, E_GRID, KNOTS,
                          unshadowed_solid_angle)
 
@@ -50,7 +50,7 @@ def test_piecewise_spectrum_hits_channels_and_steepens_tail():
     _, G = fit_spectrum(j25, j50, j100)
     f = spectrum(np.array([[25.0, 50.0, 100.0, 200.0]]), j25[:, None], G)[0]
     assert np.allclose(f[:3], [10.0, 6.0, 4.0])
-    assert np.isclose(f[3], 4.0 * 2.0 ** -1.6)          # AP8-shape floor above 100 MeV
+    assert np.isclose(f[3], 4.0 * 2.0 ** -TAIL_MIN_INDEX[0])   # AP9-shape floor above 100 MeV
     # a soft (SEP-like) spectrum keeps its own steeper index above 100 MeV
     _, G2 = fit_spectrum(np.array([10.0]), np.array([1.0]), np.array([0.1]))
     assert np.isclose(G2[0, 2], np.log2(10.0))
@@ -59,7 +59,7 @@ def test_piecewise_spectrum_hits_channels_and_steepens_tail():
 def test_polar_cap_keeps_hard_solar_tail():
     j = (np.array([10.0, 10.0]), np.array([5.0, 5.0]), np.array([2.5, 2.5]))   # index 1
     _, G = fit_spectrum(*j, trapped=np.array([True, False]))
-    assert np.isclose(G[0, 4], 4.0)        # trapped: AP8-shaped cutoff
+    assert np.isclose(G[0, 4], TAIL_MIN_INDEX[2])   # trapped: AP9-shaped cutoff
     assert np.isclose(G[1, 4], 1.0)        # solar: measured index carried on
 
 

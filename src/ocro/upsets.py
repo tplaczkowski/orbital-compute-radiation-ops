@@ -5,9 +5,10 @@ Chain:  measured channels -> spectrum outside -> spectrum behind shielding
 
 1. Spectrum. MEPED gives differential flux at 25, 50, 100 MeV. Per sample we use
    a piecewise power law through those three points. Above 100 MeV there is no
-   measurement, so the index is not allowed to be flatter than the AP8 trapped
-   spectrum shape (median SAA indices from AP8 along the MetOp track: 1.6 for
-   100-200 MeV, 2.7 for 200-400 MeV; 4 assumed above 400 MeV where AP8 ends).
+   measurement, so the index is not allowed to be flatter than the AP9 trapped
+   spectrum shape (median SAA indices from AP9 along SSO orbits 650-2000 km:
+   1.8 for 100-200 MeV, 4.7 for 200-400 MeV, 4.4 above 400 MeV).
+   (Earlier versions used AP8 shapes 1.6 / 2.7 / 4.0, which overstated rates ~10%.)
    Without this, a flat SAA spectrum extrapolated to GeV overstates rates ~30x.
 
 2. Shielding. Continuous slowing down in aluminum, Bragg-Kleeman range law
@@ -51,7 +52,7 @@ def energy_from_range(R):
 
 
 KNOTS = np.array([25.0, 50.0, 100.0, 200.0, 400.0])
-TAIL_MIN_INDEX = (1.6, 2.7, 4.0)    # 100-200, 200-400, >400 MeV (AP8 trapped shape)
+TAIL_MIN_INDEX = (1.8, 4.7, 4.4)    # 100-200, 200-400, >400 MeV (AP9 trapped shape)
 
 
 def _index(ja, jb, ratio):
