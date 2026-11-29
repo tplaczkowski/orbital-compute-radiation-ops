@@ -131,4 +131,5 @@ def coe2rv(p, e, i, raan, argp, nu, u=None, lam_true=None, argp_true=None, mu=MU
 
 def circular_state(a, i, raan, u, mu=MU_EARTH):
     """Convenience: state for a circular orbit from a, i, raan, argument of latitude u."""
-    return coe2rv(a, 0.0, i, raan, 0.0, 0.0, u=u, mu=mu)
+    # equatorial circular orbits use true longitude (Vallado Alg. 10 special case): lam_true = raan + u
+    return coe2rv(a, 0.0, i, raan, 0.0, 0.0, u=u, lam_true=raan + u, mu=mu)
