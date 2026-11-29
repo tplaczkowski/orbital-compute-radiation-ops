@@ -29,9 +29,10 @@ Data: NOAA MetOp-B and MetOp-C (~830 km sun-synchronous), quiet day 1 Nov vs the
 | 3 | Behind 10 mm Al, chip errors per day roughly doubled on the storm's peak day (2.0×, robust 2.0–2.2× across the cross-section sweep) and were 1.6× on the next day. About a third of storm-day errors came from the polar caps. | `figures/03` |
 | 4 | Errors arrive in bursts: SAA passes twice a day, plus storm periods that raise the level in between. That timing is what a live sensor can act on. | `figures/03` |
 | 5 | **AP9, the modern static model, matches the quiet day:** orbit-average 25 MeV flux within 2% and the SAA in the right place. So the "static map is 3x low" result is an AP8 artifact, not a general claim. What AP9 can't do is time: storm-day errors were 2x quiet and 2x AP9's 95th-percentile level. | `figures/04` |
-| 6 | Absolute rates are uncertain (TPU HBM uncorrectable errors: ~12 per chip-year at the default settings, 15–300 across plausible cross-section shapes); storm-to-quiet ratios are not. Lead with ratios. | `analysis/03` |
+| 6 | **Cosmic rays dilute but don't erase the storm effect.** Flight memory data from sun-synchronous LEO puts 80%+ of quiet-time upsets in the SAA. Adding a constant cosmic-ray term worth 10-40% of quiet errors, the GLE77 peak day is **1.6-1.9x** quiet (was 2.0x without it). | `analysis/05` |
+| 7 | Absolute rates are uncertain (TPU HBM uncorrectable errors: ~12 per chip-year at the default settings, 15–300 across plausible cross-section shapes); storm-to-quiet ratios are not. Lead with ratios. | `analysis/03` |
 
-**Known gaps (not yet modeled):** galactic cosmic rays (raise the quiet baseline, so storm ratios are an upper bound); measured spectrum is 1.6-2.4x harder than AP9 at 50-100 MeV (instrument response or real, unresolved); possible relativistic-electron contamination of the MEPED omni channels; no public H100 proton data (GPU uses a GTX 1050 crash cross-section, 2.8e-11 cm², 95% CI 1.5–4.8e-11, plus Google's HBM numbers).
+**Known gaps (not yet modeled):** galactic cosmic rays modeled only as a 10-40% share of quiet errors from flight data, not computed from first principles (CREME96 would do it properly); measured spectrum is 1.6-2.4x harder than AP9 at 50-100 MeV (instrument response or real, unresolved); possible relativistic-electron contamination of the MEPED omni channels; no public H100 proton data (GPU uses a GTX 1050 crash cross-section, 2.8e-11 cm², 95% CI 1.5–4.8e-11, plus Google's HBM numbers).
 
 ## Independent validation
 Beyond Vallado's examples, `validation/validate_foundation.py` checks the foundation against other software and real spacecraft (11/11 pass):
@@ -59,6 +60,7 @@ python analysis/01_storm_vs_quiet.py
 python analysis/02_static_map_vs_measured.py
 python analysis/03_upset_rates.py
 python analysis/04_ap9_vs_measured.py   # uses the AP9 outputs committed in data/ap9/
+python analysis/05_cosmic_ray_sensitivity.py
 ```
 
 ## Author
