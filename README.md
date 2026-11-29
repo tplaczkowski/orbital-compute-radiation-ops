@@ -1,10 +1,17 @@
 # Radiation Ops for Orbital Compute
 
-**Question:** Orbital data centers already radiation-test their chips on the ground. What is a *live, in-situ* space-environment sensor worth to them in operations — in compute-hours and dollars per satellite per year?
+How much does space weather raise error rates on AI chips flying in low Earth orbit, and when? Built from real NOAA particle measurements, published chip radiation tests (Google Trillium TPU, NVIDIA GPU) and a Vallado-verified orbit propagator.
 
-This repo builds the answer from first principles: real orbits from public FCC filings, real particle measurements from NOAA satellites, published chip radiation data, and an AI-workload simulator that compares three operating policies (no awareness, static radiation map, live sensor).
+**Headline results (real data, 2017–2025):**
+- **Solar storms raise chip memory errors to ~2.4× a quiet day** at 830 km, and **1.7–4.2×** at 650 km, where orbital data centers plan to fly.
+- **A storm alert alone gets it wrong.** The biggest geomagnetic storm in 20 years (May 2024) *lowered* errors. Only the particle measurement tells you which way a day goes.
+- **Over a year, storms are a small share of errors** (under 1% at 830 km, 2–4% at 500–650 km). The value of live data is knowing *which days* to protect a workload, not the annual total.
 
-> 🚧 Work in progress. Headline results will live here.
+![Chip errors vs a quiet day across three space-weather events](figures/06_three_storms.png)
+
+**Companion project:** [Satellite Lifetime & Operational Cost Predictor](https://github.com/tplaczkowski/satellite-lifetime-cost-predictor), the same idea for drag: what storms cost in propellant, satellite life and dollars, with a replay of the Feb 2022 Starlink loss. [Live app](https://satellite-lifetime-cost.streamlit.app/).
+
+Full findings, with figures and known gaps, are [below](#findings-so-far-real-data-nov-2025).
 
 ## Status
 | Module | What it does | Verified against |
