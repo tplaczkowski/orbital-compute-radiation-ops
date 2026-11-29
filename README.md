@@ -9,7 +9,7 @@ How much does space weather raise error rates on AI chips flying in low Earth or
 
 ![Chip errors vs a quiet day across three space-weather events](figures/06_three_storms.png)
 
-**Companion project:** [Satellite Lifetime & Operational Cost Predictor](https://github.com/tplaczkowski/satellite-lifetime-cost-predictor), the same idea for drag: what storms cost in propellant, satellite life and dollars, with a replay of the Feb 2022 Starlink loss. [Live app](https://satellite-lifetime-cost.streamlit.app/).
+**Companion project:** [Satellite Lifetime & Operational Cost Predictor](https://github.com/tplaczkowski/satellite-lifetime-cost-predictor), the same idea for drag: what storms cost in propellant, satellite life and dollars, with a replay of the Feb 2022 Starlink loss. [Live app](https://satellite-lifetime-cost.streamlit.app/). Both projects are written up together in a [technical paper (PDF)](https://github.com/tplaczkowski/satellite-lifetime-cost-predictor/blob/main/docs/space-weather-operator-terms.pdf).
 
 Full findings, with figures and known gaps, are [below](#findings-so-far-real-data-nov-2025).
 
